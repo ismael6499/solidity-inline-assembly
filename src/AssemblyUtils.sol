@@ -28,6 +28,9 @@ pragma solidity 0.8.26;
 ///
 contract AssemblyUtils {
 
+    // ─── Custom Errors ─────────────────────────────
+    error TransferFailed();
+
     // ═══════════════════════════════════════════════════════════════════════
     // SECTION 1: ENVIRONMENT INFORMATION
     // ═══════════════════════════════════════════════════════════════════════
@@ -137,6 +140,20 @@ contract AssemblyUtils {
             // Extract lower 128 bits by masking with 128-bit mask
             // 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF = (2^128 - 1)
             b := and(packed, 0xffffffffffffffffffffffffffffffff)
+        }
+    }
+
+    /// @notice Safe transfer of ETH using low-level call in Yul
+    /// @dev Reverts with TransferFailed() if the call fails.
+    function safeTransferETH(address payable to, uint256 amount) external payable {
+        assembly {
+            // transfer ETH via call(gas, to, value, inOffset, inSize, outOffset, outSize)
+            let success := call(gas(), to, amount, 0, 0, 0, 0)
+            if iszero(success) {
+                // Store TransferFailed() selector (0x90b8ec18)
+                mstore(0x00, 0x90b8ec1800000000000000000000000000000000000000000000000000000000)
+                revert(0x00, 0x04)
+            }
         }
     }
 }

@@ -31,6 +31,7 @@ contract AssemblyErrors {
     // ─── Custom Errors ─────────────────────────────
     error Overflow();
     error ConditionFailed();
+    error Underflow();
 
     // ═══════════════════════════════════════════════════════════════════════
     // SECTION 1: REVERT WITH ERROR STRING
@@ -121,6 +122,20 @@ contract AssemblyErrors {
                 mstore(0x00, 0x35278d1200000000000000000000000000000000000000000000000000000000)
                 revert(0x00, 0x04)
             }
+        }
+    }
+
+    /// @notice Safe subtraction with underflow check in Yul
+    /// @dev If b > a, it reverts with Underflow().
+    function safeSub(uint256 a, uint256 b) external pure returns (uint256 result) {
+        assembly {
+            // Check underflow: if b > a, then revert with Underflow()
+            if gt(b, a) {
+                // Store Underflow() selector (0xcaccb6d9)
+                mstore(0x00, 0xcaccb6d900000000000000000000000000000000000000000000000000000000)
+                revert(0x00, 0x04)
+            }
+            result := sub(a, b)
         }
     }
 }
